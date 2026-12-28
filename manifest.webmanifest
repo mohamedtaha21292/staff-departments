@@ -1,7 +1,7 @@
 {
  "id": "/staff-departments/",
- "name": "Staff Profile - الأقسام | مستشفى العربي",
- "short_name": "الأقسام",
+ "name": "أقسام المستشفى | مستشفى العربي",
+ "short_name": "أقسام المستشفى",
  "lang": "ar",
  "dir": "rtl",
  "start_url": "/staff-departments/",
