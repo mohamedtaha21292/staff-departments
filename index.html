@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Staff Profile - الأقسام | مستشفى العربي</title>
+<title>أقسام المستشفى | مستشفى العربي</title>
 <link rel="manifest" href="manifest.webmanifest?v=20261228a">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="theme-color" content="#0f5a5f">
@@ -425,7 +425,7 @@ function linesFrom(txt){return txt.split('\n').map(l=>!l.trim()?'#gap':(l.starts
 function repImg(id){const s=S.staff.find(x=>x.id==(id==null?rp:id));if(!s)return;const tx=repText(s,mon).split('\n');mkImg(tx[0].replace('📋 ',''),s,linesFrom(tx.slice(3).join('\n')),[],D(),'',true)}
 function rr(x,a,b,w,h,r,fill){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();x.fillStyle=fill;x.fill()}
 function LS(t){return '\u202A'+t+'\u202C'}
-async function mkImg(title,s,L,mark,dstr,tstr,sig){
+async function mkImg(title,s,L,mark,dstr,tstr,sig,quiet){
  try{await Promise.all(['400 26px','700 30px','800 40px'].map(f=>document.fonts.load(f+' Cairo','مستشفى العربي 123')))}catch(e){}
  const W=900,P=50,FF="Cairo,'Segoe UI',Tahoma,system-ui,sans-serif",TEAL='#0f5a5f',MU='#5f7780',TX='#1b2a33';
  const sc=document.createElement('canvas').getContext('2d');sc.direction='rtl';
@@ -478,7 +478,7 @@ async function mkImg(title,s,L,mark,dstr,tstr,sig){
  x.fillStyle=TEAL;x.font='800 36px '+FF;x.fillText(LS('MR. Mohamed Taha'),W/2,y+102);x.direction='rtl';
  x.fillStyle=MU;x.font='400 21px '+FF;x.fillText('تاريخ ووقت الإصدار: '+isd+' - '+tm,W/2,y+160);
  x.strokeStyle=TEAL;x.lineWidth=8;x.strokeRect(4,4,W-8,H-8);
- imgUrl=c.toDataURL('image/png');imgMark=mark||[];imgSid=s.id;showImg();
+ imgUrl=c.toDataURL('image/png');imgMark=mark||[];imgSid=s.id;if(!quiet)showImg();
 }
 function imgBlobSync(){const b=atob(imgUrl.split(',')[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],{type:'image/png'})}
 function sendToStaffWa(){try{if(navigator.clipboard&&window.ClipboardItem){navigator.clipboard.write([new ClipboardItem({'image/png':imgBlobSync()})]).then(()=>toast('✓ الصورة اتنسخت — الصقها في المحادثة'),()=>toast('افتح المحادثة وابعت الصورة من زرار المشاركة'))}}catch(e){}}
@@ -496,7 +496,51 @@ function years(){return [...new Set(months().map(m=>m.slice(0,4)))]}
 const pl=m=>!m?'كل الفترات':m.length==4?'سنة '+m:AR(m+'-01',{month:'long',year:'numeric'});
 
 /* ===== المخالفات: طباعة + كارت واتساب ===== */
-let vwho='',vty='neg',imgName='violations.png';
+let vwho='',vty='neg',imgName='violations.png',vioSel=new Set();
+function vioPick(id,on){const k=String(id);if(on)vioSel.add(k);else vioSel.delete(k);vioBar()}
+function vioPickNone(){vioSel.clear();document.querySelectorAll('input.vpck').forEach(x=>x.checked=false);vioBar()}
+function vioBar(){
+ let el=document.getElementById('vbar');const n=vioSel.size;
+ if(!n){if(el)el.remove();document.body.style.paddingBottom='';return}
+ if(!el){el=document.createElement('div');el.id='vbar';document.body.appendChild(el)}
+ document.body.style.paddingBottom='70px';
+ el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:70;background:#0f5a5f;color:#fff;padding:10px 12px;display:flex;gap:8px;align-items:center;justify-content:center;box-shadow:0 -4px 16px rgba(0,0,0,.28);direction:rtl';
+ el.innerHTML=`<b style="font-size:14px;white-space:nowrap">${n} محدد</b><button class="btn" style="margin:0;padding:9px 14px;font-size:13px;background:#fff;color:#0f5a5f;border-color:#fff" onclick="vioCardsSel()">🖼️ كارت للمحدد</button><button class="btn gh" style="margin:0;padding:9px 12px;font-size:13px;color:#fff;border-color:rgba(255,255,255,.6)" onclick="vioPickNone()">إلغاء</button>`;
+}
+async function vioCardsSel(){
+ const keys=[...vioSel];if(!keys.length)return tell('حدد واحدة على الأقل الأول');
+ const gal=[];
+ keys.forEach(k=>{
+  if(String(k).startsWith('r:')){
+   const p2=String(k).split(':'),sid=p2[1],d=p2.slice(2).join(':');
+   const st=S.staff.find(x=>String(x.id)===String(sid));if(!st)return;
+   const a=rec(sid,d),e=evr(sid,d),nts=S.notes.filter(n=>String(n.sid)===String(sid)&&n.date==d);
+   const L=['#h:الحضور والانصراف'];
+   if(a){L.push('• الحضور: '+alab(a));if(a.d)L.push('• الانصراف: '+dlab(a))}else L.push('• بدون تسجيل حضور');
+   if(e&&e.r.length>=17)L.push('• التقييم: '+mean(e.r.filter(v=>v>0)).toFixed(1)+' / 5');
+   if(nts.length){L.push('#gap','#h:الملاحظات');nts.forEach(n=>L.push('• '+String(n.text||'').replace(/\n/g,' — ')))}
+   gal.push({key:k,sid:st.id,date:d,lines:L,ttl:'سجل الملاحظات',txt:L.map(x=>x=='#gap'?'':x.startsWith('#h:')?x.slice(3):x).join('\n').trim()});
+  }else{
+   const n=(S.notes||[]).find(x=>String(x.id)===String(k));if(!n)return;
+   const body=String(n.text||'').replace(/\n/g,' — '),h=n.ty=='pos'?'ملاحظة إيجابية':'ملاحظة';
+   gal.push({key:k,sid:n.sid,date:n.date,lines:['#h:'+h,'• '+body],ttl:'ملاحظة من إدارة القسم',txt:h+'\n• '+body});
+  }
+ });
+ if(!gal.length)return tell('حدد واحدة على الأقل الأول');
+ for(let i=0;i<gal.length;i++){const g=gal[i],st=S.staff.find(x=>String(x.id)===String(g.sid));if(!st){gal[i].url='';continue}
+  const mark=String(g.key).startsWith('r:')?[]:[g.key];
+  await mkImg(g.ttl,st,g.lines,mark,g.date,'',true,true);
+  gal[i].url=imgUrl;
+ }
+ window.__gal=gal;
+ $('im').innerHTML=`<div class="imb"><div class="sub" style="text-align:center;margin-bottom:8px">${gal.length} كارت جاهز — كل واحدة لوحدها</div>`+
+  gal.map((g,i)=>`<div style="margin-bottom:18px"><div class="sub" style="text-align:center;margin-bottom:4px">كارت ${i+1} · ${esc(AR(g.date,{day:'numeric',month:'long'}))}</div><img src="${g.url}"><div class="row" style="gap:6px;margin-top:8px"><a class="btn gh" style="flex:1;margin:0;text-align:center;text-decoration:none" href="${g.url}" download="card-${i+1}.png">⬇️ تنزيل</a><button class="btn gh" style="flex:1;margin:0" onclick="galShare(${i})">📤 مشاركة</button></div><button class="btn gh" style="margin-top:6px" onclick="galPrint(${i})">🖨️ طباعة الكارت</button></div>`).join('')+
+  `<button class="btn gh" onclick="closeImg()">إغلاق</button></div>`;
+ $('im').style.display='block';$('im').scrollTop=0;vioPickNone();
+}
+function galShare(i){const g=(window.__gal||[])[i];if(!g)return;imgUrl=g.url;imgSid=g.sid;shareImg()}
+function galPrint(i){const g=(window.__gal||[])[i];if(!g||!g.url)return;const w=window.open('','_blank');if(!w)return tell('المتصفح منع فتح نافذة الطباعة');w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>'+esc(g.ttl)+'</title><style>@page{margin:10mm}body{margin:0}img{width:100%}</style></head><body><img src="'+g.url+'" onload="window.print()"></body></html>');w.document.close()}
+
 const VTY={
  neg:{t:'سجل الملاحظات',sh:'المخالفات',one:'مخالفة',two:'مخالفتين',many:'مخالفات',c:'#b91c1c',bg:'#fbeeee'},
  pos:{t:'سجل الملاحظات',sh:'الإيجابيات',one:'إيجابية',two:'إيجابيتين',many:'إيجابيات',c:'#15803d',bg:'#edf7f0'}
@@ -654,7 +698,7 @@ function logNote(n,wide){
 }
 function isLongNote(t){const v=String(t||'');return v.length>140||v.split('\n').length>=3}
 
-function logSel(){return`<div class="card"><div class="sub" style="margin-bottom:6px">عرض السجل</div><select onchange="lmon=this.value;render()"><option value="">آخر 31 يوم</option>${months().map(m=>`<option value="${m}" ${m==lmon?'selected':''}>${AR(m+'-01',{month:'long',year:'numeric'})}</option>`).join('')}</select></div>`}
+function logSel(){return`<div class="card"><div class="sub" style="margin-bottom:6px">عرض السجل</div><select onchange="lmon=this.value;vioSel.clear();render()"><option value="">آخر 31 يوم</option>${months().map(m=>`<option value="${m}" ${m==lmon?'selected':''}>${AR(m+'-01',{month:'long',year:'numeric'})}</option>`).join('')}</select></div>`}
 
 /* ================= استرجاع بيانات التدريب (BLS والكورسات) ================= */
 function spScore(o){let b=0,c=0;try{((o&&o.staff)||[]).concat((o&&o.trStaff)||[]).forEach(x=>{if(x&&(x.blx||x.bls))b++;c+=((x&&x.crs)||[]).length})}catch(e){}return{b:b,c:c}}
@@ -1624,15 +1668,16 @@ const TMC=[
 {k:'eth',g:'w',t:'🔒 Ethics & Privacy',h:'🔒 الأخلاقيات والخصوصية (Ethics)'},
 {k:'hov',g:'w',t:'🔄 Handover SBAR',h:'🔄 التسليم والاستلام (SBAR)'}];
 TMC.forEach(m=>m.from=[m.k]);
-function grpBoxes(cur,kind,cnt,only){
+function grpBoxes(cur,kind,cnt,only,omit){
+ const om=omit==null?[]:(Array.isArray(omit)?omit:[omit]);
  const sp=t=>{const m=t.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*([\s\S]*)$/u);return m?[m[1],m[2]]:['',t]};
- const bx=(g,t)=>`<div class="gx ${g}"><div class="gh">${t}</div><div class="gp">${TMC.filter(z=>z.g==g).map(z=>{const p=sp(z.t);return`<button class="gc ${cur==z.k?'on':''}" onclick="${kind=='t'?`tmc='${z.k}';tmsub=''`:`gcat='${z.k}';gsub=''`};render()"><span class="gi">${p[0]}</span><span>${p[1]}${cnt&&cnt(z.k)?' ('+cnt(z.k)+')':''}</span></button>`}).join('')}</div></div>`;
+ const bx=(g,t)=>`<div class="gx ${g}"><div class="gh">${t}</div><div class="gp">${TMC.filter(z=>z.g==g&&!om.includes(z.k)).map(z=>{const p=sp(z.t);return`<button class="gc ${cur==z.k?'on':''}" onclick="${kind=='t'?`tmc='${z.k}';tmsub=''`:`gcat='${z.k}';gsub=''`};render()"><span class="gi">${p[0]}</span><span>${p[1]}${cnt&&cnt(z.k)?' ('+cnt(z.k)+')':''}</span></button>`}).join('')}</div></div>`;
  return`<div class="gxs">${(only||['r','w']).map(g=>bx(g,g=='r'?'🤲 الأدعية والأذكار':'💼 العمل (Work)')).join('')}</div>`}
 function greetBox(){
  const m=TMC.find(z=>z.k==gcat)||TMC[0],c=CT[m.k],subs=c.s.length>1?`<div class="pl2"><button class="chip ${!gsub?'on':''}" onclick="gsub='';render()">الكل</button>${c.s.map(s=>`<button class="chip ${gsub==s.k?'on':''}" onclick="gsub='${s.k}';render()">${esc(s.t)}</button>`).join('')}</div>`:'';
  let it='';c.s.forEach(s=>{if(!gsub||gsub==s.k)s.i.forEach((x,n)=>{it+=itemBtn(m.k+'.'+s.k+'.'+n,x,false,'insC')})});
  const itBox=c.c?'<div class="g2c">'+it+'</div>':it;
- return`<div class="gbox"><div class="bh" style="color:#6d5bd0">🎁 كارت المعايدة والرسائل الجاهزة</div>${grpBoxes(gcat,'p',null,['w'])}<div class="pnl ${m.g}"><div class="bh">${esc(m.t)}</div>${subs}${itBox}</div></div>`}
+ return`<div class="gbox"><div class="bh" style="color:#6d5bd0">🎁 كارت المعايدة والرسائل الجاهزة</div>${grpBoxes(gcat,'p',null,['w'],['fun','dua'])}<div class="pnl ${m.g}"><div class="bh">${esc(m.t)}</div>${subs}${itBox}</div></div>`}
 function tmSuggest(){const d=tmD();d.seed=(d.seed||0)+1;const base=Math.floor(Date.now()/86400000)+d.seed*5;
  const keys=['mot','dua','cmt','tip','team','qs','sm','comm','adk','time','lead','prob','dev','fun'];
  const k=keys[base%keys.length],all=[];CT[k].s.forEach(s=>s.i.forEach((x,n)=>all.push(k+'.'+s.k+'.'+n)));
@@ -1914,7 +1959,7 @@ function log(){
   return`<div class="card"><div class="dh">${AR(d,{weekday:'long',day:'numeric',month:'long'})}</div>${ids.map(id=>{
    const s=S.staff.find(x=>x.id==id);if(!s)return'';const a=rec(id,d),e=evr(id,d),nts=S.notes.filter(n=>n.sid==id&&n.date==d),has=!!(a||e);
    const wN=nts.filter(n=>isLongNote(n.text)),sN=nts.filter(n=>!isLongNote(n.text));
-   return`<div class="lr" onclick="${has?`goto('${d}',${id})`:`openP(${id})`}">${av(s)}<div style="flex:1"><b>${esc(s.name)}</b><div class="bd">${a?`<span class="b ${a.a}">${alab(a)}</span>${a.d?`<span class="b ${a.d=='ok'?'ok':'perm'}">${dlab(a)}</span>`:''}`:(nts.length?'':'<span class="b n">بدون حضور</span>')}</div>${sN.map(n=>logNote(n)).join('')}</div>${has?`<b>${e&&e.r.length>=17?mean(e.r.filter(v=>v>0)).toFixed(1)+'/5':'—'}</b><button class="btn del" onclick="event.stopPropagation();askDel('${d}',${id})">🗑️</button>`:''}</div>`+wN.map(n=>logNote(n,1)).join('')
+   return`<div class="lr" onclick="${has?`goto('${d}',${id})`:`openP(${id})`}">${av(s)}<div style="flex:1"><b>${esc(s.name)}</b><div class="bd">${a?`<span class="b ${a.a}">${alab(a)}</span>${a.d?`<span class="b ${a.d=='ok'?'ok':'perm'}">${dlab(a)}</span>`:''}`:(nts.length?'':'<span class="b n">بدون حضور</span>')}</div>${sN.map(n=>logNote(n)).join('')}</div>${has?`<b>${e&&e.r.length>=17?mean(e.r.filter(v=>v>0)).toFixed(1)+'/5':'—'}</b><label class="lnd" title="تحديد السجل للكارت" style="cursor:pointer;display:flex;align-items:center;justify-content:center" onclick="event.stopPropagation()"><input type="checkbox" class="vpck" style="width:17px;height:17px;accent-color:#0f5a5f;margin:0" ${vioSel.has('r:'+id+':'+d)?'checked':''} onchange="vioPick('r:'+${id}+':${d}',this.checked)"></label><button class="btn del" onclick="event.stopPropagation();askDel('${d}',${id})">🗑️</button>`:''}</div>`+wN.map(n=>logNote(n,1)).join('')
   }).join('')}</div>`}).join('');
 }
 const ROLES=['تمريض','مساعد تمريض','فني','إداري'];
