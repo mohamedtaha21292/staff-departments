@@ -294,6 +294,7 @@
     var data = src ? noStaff(src) : blank();
     try { localStorage.setItem(dk(id), JSON.stringify(data)); } catch (e) { }
     NEWICON = '🏥'; NEWIMG = '';
+    try { cloudPushRegistry(); } catch (e) { }
     toast('✓ تم إضافة ' + n);
     admPanel();
   };
@@ -396,6 +397,7 @@
     d.name = n; d.icon = EDITICON || '🏥'; d.img = EDITIMG || '';
     if (a) { d.hash = await hsh(a); delete SESS[id]; }
     saveD();
+    try { cloudPushRegistry(); } catch (e) { }
     if (CUR && CUR.id === id) setHead(d);
     toast('✓ تم حفظ ' + n);
     admPanel();
