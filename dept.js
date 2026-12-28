@@ -556,7 +556,10 @@
     cloud.timer = setTimeout(function () {
       seal(cloud.key, S).then(function (box) {
         return deptRef(cloud.id).set({ iv: box.iv, ct: box.ct, updated: Date.now() });
-      }).catch(function () { });
+      }).then(function () { window.__syncState = 'ok'; }).catch(function (e) {
+        window.__syncState = 'fail';
+        if (!window.__syncWarn) { window.__syncWarn = 1; try { toast('\u26a0\ufe0f \u0627\u0644\u0645\u0632\u0627\u0645\u0646\u0629 \u0645\u0634 \u0634\u063a\u0627\u0644\u0629 \u2014 \u0627\u062a\u0623\u0643\u062f \u0645\u0646 \u0627\u0644\u0646\u062a'); } catch (x) { } }
+      });
     }, 1200);
   }
 
@@ -572,7 +575,7 @@
       return unseal(cloud.key, doc.data() || {}).then(function (data) {
         if (!data || !Array.isArray(data.staff)) return null;
         if (!data.notes) data.notes = [];
-        S = data;
+        S = data; window.__syncState = 'ok';
         try { localStorage.setItem(K, JSON.stringify(S)); lastJ = localStorage.getItem(K); } catch (e) { }
         render();
         toast('✓ اتحدّث من السحابة');
