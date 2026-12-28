@@ -37,7 +37,11 @@
     + '.ico button{width:46px;height:46px;font-size:22px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);cursor:pointer}'
     + '.ico button.on{border:2px solid var(--pri);background:var(--card)}'
     + '.err{color:var(--bad);font-size:13px;margin-top:8px}'
-    + '.hint{color:var(--mut);font-size:12px;line-height:1.6}';
+    + '.hint{color:var(--mut);font-size:12px;line-height:1.6}'
+    + '.dpc{cursor:pointer}'
+    + '.cvh .ar-t{letter-spacing:0;direction:rtl}'
+    + '.cvh .ct.ar-t{font-size:33px}'
+    + '.cvh .sp.ar-t{font-size:19px;color:var(--pri)}';
 
   function css() {
     if (byId('dpcss')) return;
@@ -106,11 +110,11 @@
   function dCover() {
     var curId = CUR ? CUR.id : '';
     var cards = DEPS.list.map(function (d) {
-      return '<button class="dpc" onclick="__dPick(\'' + d.id + '\')">'
+      return '<div class="dpc" role="button" tabindex="0" onclick="__dPick(\'' + d.id + '\')">'
         + (d.id === curId ? '<span class="dpo">مفتوح</span>' : '')
         + '<span class="dpi">' + E(d.icon || '🏥') + '</span>'
         + '<span class="dpn">' + E(d.name) + '</span>'
-        + '<span class="dpl">🔒 باسورد</span></button>';
+        + '<span class="dpl">🔒 باسورد</span></div>';
     }).join('');
     var b = byId('cvb'); if (!b) return;
     b.innerHTML = '<div class="card" style="margin-top:14px">'
@@ -124,7 +128,7 @@
   function setCoverHead() {
     try {
       var c = document.querySelector('#cv .cvh');
-      if (c) c.innerHTML = '<div class="ct">Staff Profile</div><div class="sp">الأقسام</div><div class="cs">مستشفى العربي · كل قسم بباسورده الخاص</div>';
+      if (c) c.innerHTML = '<div class="ct ar-t">أقسام المستشفى</div><div class="sp ar-t">Staff Profile</div><div class="cs">مستشفى العربي · كل قسم بباسورده الخاص</div>';
     } catch (e) { }
   }
 
@@ -209,6 +213,8 @@
   };
 
   window.__dAdmBack = function () { admPanel(); };
+
+  function afterAdm() { admPanel(); }
 
   var ICONS = ['🔬', '🏥', '💉', '🛏️', '🫀', '🩺', '🔪', '🧪', '🩻', '🚑', '👨‍⚕️', '👩‍⚕️', '📋', '🧼', '🩸', '⚗️'];
 
@@ -383,6 +389,7 @@
   /* ---------- الإقلاع ---------- */
   window.__deptBoot = function () {
     try { css(); } catch (e) { }
+    try { document.title = 'أقسام المستشفى | مستشفى العربي'; } catch (e) { }
     try { BASE = JSON.parse(JSON.stringify(S)); } catch (e) { BASE = null; }
     loadD();
     setCoverHead();
