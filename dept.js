@@ -25,7 +25,6 @@
     + '.dpc .dpi{font-size:32px;line-height:1}'
     + '.dpc .dpn{font-size:14px;font-weight:700;text-align:center}'
     + '.dpc .dpl{font-size:11px;color:var(--mut)}'
-    + '.dpc .dpo{position:absolute;top:6px;inset-inline-start:8px;font-size:10px;background:var(--ok);color:#fff;border-radius:8px;padding:2px 7px;font-weight:700}'
     + '.adm{position:fixed;inset:0;z-index:70;background:var(--bg);color:var(--tx);overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 14px 40px;direction:rtl}'
     + '.adm .wrap{max-width:560px;margin:0 auto}'
     + '.admh{display:flex;align-items:center;gap:10px;margin-bottom:12px}'
@@ -121,7 +120,6 @@
     var curId = CUR ? CUR.id : '';
     var cards = DEPS.list.map(function (d) {
       return '<div class="dpc" role="button" tabindex="0" onclick="__dPick(\'' + d.id + '\')">'
-        + (d.id === curId ? '<span class="dpo">مفتوح</span>' : '')
         + iconHTML(d)
         + '<span class="dpn">' + E(d.name) + '</span>'
         + '<span class="dpl">🔒 باسورد</span></div>';
