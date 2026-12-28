@@ -557,6 +557,34 @@
   function regRef() { return cloud.db.collection('deptapp').doc('registry'); }
   function deptRef(id) { return cloud.db.collection('deptapp').doc('d-' + id); }
 
+  /* سحب قائمة الأقسام من السحابة: جهاز جديد يشوف الأقسام أول ما يفتح من غير ما يضغط حاجة */
+  function cloudPullRegistry(quiet) {
+    if (!CLOUD_CFG) return Promise.resolve();
+    return cloudInit().then(function () { return regRef().get(); }).then(function (reg) {
+      if (!reg.exists || !reg.data()) return;
+      var d = reg.data();
+      if (Array.isArray(d.removed)) purgeRm(d.removed);
+      if (Array.isArray(d.depts)) {
+        var changed = false;
+        d.depts.forEach(function (c) {
+          if (!c || !c.id || rmList().indexOf(String(c.id)) >= 0) return;
+          var l = find(c.id);
+          if (!l) { DEPS.list.push({ id: c.id, name: c.name, icon: c.icon || '', img: c.img || '', salt: c.salt || '', hash: c.hash || '' }); changed = true; }
+          else {
+            if (c.name && c.name !== l.name) { l.name = c.name; changed = true; }
+            if (c.icon && c.icon !== l.icon) { l.icon = c.icon; changed = true; }
+            if (c.img && c.img !== l.img) { l.img = c.img; changed = true; }
+            if (c.salt && c.salt !== l.salt) { l.salt = c.salt; changed = true; }
+            if (c.hash && c.hash !== l.hash) { l.hash = c.hash; changed = true; }
+          }
+        });
+        if (changed) saveD();
+      }
+      try { if (!ADM && (typeof entered === 'undefined' || !entered)) render(); } catch (e) { }
+      if (!quiet) toast('✓ تم التحديث');
+    }).catch(function () { if (!quiet) toast('⚠️ التحديث مش ناجح دلوقتي'); });
+  }
+
   function cloudPushRegistry() {
     if (!CLOUD_CFG) return Promise.resolve();
     return cloudInit().then(function () {
@@ -619,22 +647,7 @@
     if (!CLOUD_CFG) { toast('المزامنة لسه مش متظبطة'); return; }
     try {
       await cloudInit();
-      var reg = await regRef().get();
-      if (reg.exists && reg.data() && Array.isArray(reg.data().removed)) { purgeRm(reg.data().removed); }
-      if (reg.exists && reg.data() && Array.isArray(reg.data().depts)) {
-        reg.data().depts.forEach(function (c) {
-          var local = find(c.id);
-          if (!local) { DEPS.list.push({ id: c.id, name: c.name, icon: c.icon, img: c.img, salt: c.salt, hash: c.hash }); }
-          else {
-            local.name = c.name || local.name;
-            local.icon = c.icon || local.icon;
-            if (c.img) local.img = c.img;
-            local.salt = c.salt || local.salt;
-            local.hash = c.hash || local.hash;
-          }
-        });
-        saveD();
-      }
+      await cloudPullRegistry(true);
       if (cloud.id && cloud.key) {
         var doc = await deptRef(cloud.id).get();
         if (doc.exists) {
@@ -702,7 +715,7 @@
     } catch (e) { }
     try { BASE = JSON.parse(JSON.stringify(S)); } catch (e) { BASE = null; }
     loadD();
-    try { if (CLOUD_CFG) cloudPushRegistry(); } catch (e) { }
+    try { if (CLOUD_CFG) { cloudPullRegistry(true).then(function () { try { cloudPushRegistry(); } catch (e) { } }); } } catch (e) { }
     setCoverHead();
     window.cover = dCover;
     render();
