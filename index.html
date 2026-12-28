@@ -247,7 +247,7 @@ nav button{font-size:12px;padding:10px 0}
 <div class="md" id="md"><div class="mb"><p id="mdt"></p><div class="row"><button class="btn" id="mdo" onclick="mdOk()">تأكيد</button><button class="btn gh" id="mdc" onclick="mdNo()">إلغاء</button></div></div></div>
 <div class="im" id="im"></div>
 <div class="ts" id="ts"></div>
-<script src="dept.js"></script>
+<script src="dept.js?v=20261228g"></script>
 <script>
 let K='deptapp_boot';
 let S=null;
@@ -425,6 +425,7 @@ function linesFrom(txt){return txt.split('\n').map(l=>!l.trim()?'#gap':(l.starts
 function repImg(id){const s=S.staff.find(x=>x.id==(id==null?rp:id));if(!s)return;const tx=repText(s,mon).split('\n');mkImg(tx[0].replace('📋 ',''),s,linesFrom(tx.slice(3).join('\n')),[],D(),'',true)}
 function rr(x,a,b,w,h,r,fill){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();x.fillStyle=fill;x.fill()}
 function LS(t){return '\u202A'+t+'\u202C'}
+function DN(){try{return String(window.__deptName||'').trim()||'قسم المناظير'}catch(e){return 'قسم المناظير'}}
 async function mkImg(title,s,L,mark,dstr,tstr,sig,quiet){
  try{await Promise.all(['400 26px','700 30px','800 40px'].map(f=>document.fonts.load(f+' Cairo','مستشفى العربي 123')))}catch(e){}
  const W=900,P=50,FF="Cairo,'Segoe UI',Tahoma,system-ui,sans-serif",TEAL='#0f5a5f',MU='#5f7780',TX='#1b2a33';
@@ -448,7 +449,7 @@ async function mkImg(title,s,L,mark,dstr,tstr,sig,quiet){
  const g=x.createLinearGradient(0,0,W,170);g.addColorStop(0,'#0a434a');g.addColorStop(1,'#14707a');x.fillStyle=g;x.fillRect(0,0,W,170);
  rr(x,W-P-96,37,96,96,22,'#fff');
  try{x.drawImage(document.querySelector('.lg img'),W-P-80,53,64,64)}catch(e){}
- x.fillStyle='#fff';x.font='800 44px '+FF;x.fillText('مستشفى العربي',W-P-120,90);x.font='500 24px '+FF;x.fillText('قسم المناظير · Endoscopy Unit',W-P-120,130);
+ x.fillStyle='#fff';x.font='800 44px '+FF;x.fillText('مستشفى العربي',W-P-120,90);x.font='500 24px '+FF;x.fillText(DN()+' · Endoscopy Unit',W-P-120,130);
  let y=204;rr(x,P,y,W-2*P,96,18,'#eef6f6');
  x.fillStyle=MU;x.font='500 22px '+FF;x.fillText('اليوم والتاريخ',W-P-22,y+32);
  x.fillStyle=TEAL;x.font='800 30px '+FF;x.fillText(dd+' · '+fmtTime(tstr),W-P-22,y+76);
@@ -474,9 +475,10 @@ async function mkImg(title,s,L,mark,dstr,tstr,sig,quiet){
   x.fillText('توقيع مشرف الوحدة',P+bw/2,ly+36);
   y=ly+64;x.fillStyle='#d5e3e4';x.fillRect(P,y,W-2*P,2);
  }
- x.direction='ltr';x.textAlign='center';x.fillStyle=MU;x.font='600 34px '+FF;x.fillText(LS('H.N. Endoscopy'),W/2,y+52);
- x.fillStyle=TEAL;x.font='800 36px '+FF;x.fillText(LS('MR. Mohamed Taha'),W/2,y+102);x.direction='rtl';
- x.fillStyle=MU;x.font='400 21px '+FF;x.fillText('تاريخ ووقت الإصدار: '+isd+' - '+tm,W/2,y+160);
+ x.direction='ltr';x.textAlign='center';x.fillStyle=MU;x.font='500 26px '+FF;x.fillText(LS('Design by'),W/2,y+42);
+ x.fillStyle=TEAL;x.font='800 36px '+FF;x.fillText(LS('MR.Mohamed Taha'),W/2,y+92);
+ x.fillStyle=MU;x.font='600 26px '+FF;x.fillText(LS('H.N -Endoscopy'),W/2,y+136);x.direction='rtl';
+ x.fillStyle=MU;x.font='400 21px '+FF;x.fillText('تاريخ ووقت الإصدار: '+isd+' - '+tm,W/2,y+182);
  x.strokeStyle=TEAL;x.lineWidth=8;x.strokeRect(4,4,W-8,H-8);
  imgUrl=c.toDataURL('image/png');imgMark=mark||[];imgSid=s.id;if(!quiet)showImg();
 }
@@ -633,14 +635,14 @@ async function vioCardImg(){
   });
  });
  const total=rows.reduce((t,r)=>t+r.h,0);
- const OUT_W=1240,OUT_H=1754,R=OUT_W/W,PAGE_H=OUT_H/R,SIG=112,fit=Math.min(1,(PAGE_H-46)/(566+total)),virtualH=PAGE_H/fit,gap=Math.max(0,virtualH-46-(566+total));
+ const OUT_W=1240,OUT_H=1754,R=OUT_W/W,PAGE_H=OUT_H/R,SIG=112,fit=Math.min(1,(PAGE_H-46)/(618+total)),virtualH=PAGE_H/fit,gap=Math.max(0,virtualH-46-(620+total));
  const c=document.createElement('canvas');c.width=OUT_W;c.height=OUT_H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,OUT_W,OUT_H);x.save();x.translate((OUT_W-W*R*fit)/2,0);x.scale(R*fit,R*fit);x.direction='rtl';x.textAlign='right';
  x.fillStyle='#fff';x.fillRect(0,0,W,virtualH);
  const gg=x.createLinearGradient(0,0,W,170);gg.addColorStop(0,'#0a434a');gg.addColorStop(1,'#14707a');x.fillStyle=gg;x.fillRect(0,0,W,170);
  rr(x,W-P-96,37,96,96,22,'#fff');
  try{x.drawImage(document.querySelector('.lg img'),W-P-80,53,64,64)}catch(e){}
  x.fillStyle='#fff';x.font='800 44px '+FF;x.fillText('مستشفى العربي',W-P-120,90);
- x.font='500 24px '+FF;x.fillText('وحدة المناظير · Endoscopy Unit',W-P-120,130);
+ x.font='500 24px '+FF;x.fillText(DN()+' · Endoscopy Unit',W-P-120,130);
  let y=170+26;
  x.fillStyle=TEAL;x.font='800 40px '+FF;x.fillText('سجل الملاحظات',W-P,y+46);
  x.fillStyle=MU;x.font='500 24px '+FF;
@@ -672,8 +674,10 @@ async function vioCardImg(){
  x.fillText('توقيع الممرض',(mid+18+W-P-20)/2,sy+25);
  y+=SIG;x.fillStyle='#d5e3e4';x.fillRect(P,y,W-2*P,2);
  x.textAlign='center';x.fillStyle=MU;x.font='400 20px '+FF;
- x.fillText('تاريخ الإصدار: '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),W/2,y+46);
- x.fillStyle=TEAL;x.font='700 22px '+FF;x.fillText('تصميم وتطوير م. محمد طه',W/2,y+82);
+ x.fillText('تاريخ الإصدار: '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),W/2,y+40);
+ x.fillStyle=MU;x.font='500 19px '+FF;x.fillText('Design by',W/2,y+70);
+ x.fillStyle=TEAL;x.font='700 24px '+FF;x.fillText('MR.Mohamed Taha',W/2,y+96);
+ x.fillStyle=MU;x.font='600 19px '+FF;x.fillText('H.N -Endoscopy',W/2,y+120);
  x.restore();x.strokeStyle=TEAL;x.lineWidth=8;x.strokeRect(4,4,OUT_W-8,OUT_H-8);
  imgUrl=c.toDataURL('image/png');
  imgName=multi?'violations-positives.png':(secs[0].t=='pos'?'positives.png':'violations.png');
@@ -832,7 +836,7 @@ function addPt(k){const v=($('np2').value||'').trim();if(!v)return;(S[k]=S[k]||[
 function delPt(k,i){ask('مسح هذه الجملة؟',()=>{S[k].splice(i,1);save();render()})}
 function fmtTime(tt){if(!tt){const d=new Date();tt=pad(d.getHours())+':'+pad(d.getMinutes())}const p=tt.split(':'),d=new Date();d.setHours(+p[0],+p[1]||0,0,0);return d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})}
 function msgText(title,s,L,dstr,tstr){
- const o=['🏥 مستشفى العربي – قسم المناظير','━━━━━━━━━━━━','📅 '+AR(dstr||D(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' – 🕒 '+fmtTime(tstr),'👤 الزميل: '+s.name+(s.sap?' (SAP: '+s.sap+')':''),'','📌 '+title,''];
+ const o=['🏥 مستشفى العربي – '+DN(),'━━━━━━━━━━━━','📅 '+AR(dstr||D(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' – 🕒 '+fmtTime(tstr),'👤 الزميل: '+s.name+(s.sap?' (SAP: '+s.sap+')':''),'','📌 '+title,''];
  L.forEach(l=>{if(l.startsWith('#h:'))o.push('','▫️ '+l.slice(3));else if(l=='#gap')o.push('');else o.push(l.startsWith('¶')?l.slice(1):l)});
  o.push('','━━━━━━━━━━━━','H.N. Endoscopy','MR. Mohamed Taha');return o.join('\n')}
 function buildL(){
@@ -851,8 +855,8 @@ function buildL(){
   if(!ids.includes(nn.id))ids.push(nn.id)};
  const gg=mgrp(mn.filter(l=>!mskip.includes(l)));Object.keys(gg).forEach(t=>rcd(gg[t],t));rcd(mn.filter(l=>mskip.includes(l)),'msg');save();
  return{s,L,ids}}
-function makeMsg(){const b=buildL();if(!b)return;mkImg('رسالة من إدارة قسم المناظير',b.s,b.L,b.ids,msgD||D(),msgT)}
-function makeTxt(){const b=buildL();if(!b)return;showTxt(b.s,msgText('رسالة من إدارة قسم المناظير',b.s,b.L,msgD||D(),msgT),b.ids)}
+function makeMsg(){const b=buildL();if(!b)return;mkImg('رسالة من إدارة '+DN(),b.s,b.L,b.ids,msgD||D(),msgT)}
+function makeTxt(){const b=buildL();if(!b)return;showTxt(b.s,msgText('رسالة من إدارة '+DN(),b.s,b.L,msgD||D(),msgT),b.ids)}
 function addNote(){const ml=mman();if(!ml.length){mclr();return false}const gg=mgrp(ml);Object.keys(gg).forEach(t=>S.notes.push({id:nid(),sid:pf,date:msgD||D(),text:gg[t].join('\n'),sent:false,ty:t}));mclr();return true}
 
 /* ====== زرار «✨ تنسيق» — محلي بالكامل (بدون إنترنت) ====== */
@@ -1177,8 +1181,8 @@ function fmtNote(){
 function saveNote(){const s=S.staff.find(x=>x.id==pf);if(!s)return;const txt=mman().join('\n');if(!txt)return tell('اكتب الملاحظة الأول أو اختار جملة جاهزة');
  const gg=mgrp(mman());Object.keys(gg).forEach(t=>S.notes.push({id:nid(),sid:pf,date:msgD||D(),text:gg[t].join('\n'),sent:false,ty:t}));mclr();save();render();tell('تم حفظ الملاحظة ✓ (بتأثر على تقييم الشهر)')}
 function togTy(id){const n=S.notes.find(x=>x.id==id);if(!n)return;n.ty=n.ty=='pos'?'neg':'pos';save();render()}
-function noteImg(id){const n=S.notes.find(x=>x.id==id),s=S.staff.find(x=>x.id==pf);if(!n||!s)return;mkImg('ملاحظة من إدارة قسم المناظير',s,['#h:'+(n.ty=='pos'?'ملاحظة إيجابية':'ملاحظة'),'• '+n.text.replace(/\n/g,' — ')],[n.id],n.date,'')}
-function noteTxt(id){const n=S.notes.find(x=>x.id==id),s=S.staff.find(x=>x.id==pf);if(!n||!s)return;showTxt(s,msgText('ملاحظة من إدارة قسم المناظير',s,['#h:'+(n.ty=='pos'?'ملاحظة إيجابية':'ملاحظة'),'• '+n.text.replace(/\n/g,' — ')],n.date,''),[n.id])}
+function noteImg(id){const n=S.notes.find(x=>x.id==id),s=S.staff.find(x=>x.id==pf);if(!n||!s)return;mkImg('ملاحظة من إدارة '+DN(),s,['#h:'+(n.ty=='pos'?'ملاحظة إيجابية':'ملاحظة'),'• '+n.text.replace(/\n/g,' — ')],[n.id],n.date,'')}
+function noteTxt(id){const n=S.notes.find(x=>x.id==id),s=S.staff.find(x=>x.id==pf);if(!n||!s)return;showTxt(s,msgText('ملاحظة من إدارة '+DN(),s,['#h:'+(n.ty=='pos'?'ملاحظة إيجابية':'ملاحظة'),'• '+n.text.replace(/\n/g,' — ')],n.date,''),[n.id])}
 function showTxt(s,txt,mark){imgMark=mark||[];imgSid=s.id;txtCache=txt;
  $('im').innerHTML=`<div class="imb"><div class="sub" style="margin-bottom:6px;text-align:center">معاينة الرسالة</div><div class="nt card" style="line-height:1.9;margin:0">${esc(txt)}</div>
  <a class="wa" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${waNum(s.phone)}?text=${encodeURIComponent(txt)}">📲 إرسال على واتساب</a>
@@ -1752,7 +1756,7 @@ async function mkTeamImg(){
  const g=x.createLinearGradient(0,0,W,170);g.addColorStop(0,'#0a434a');g.addColorStop(1,'#14707a');x.fillStyle=g;x.fillRect(0,0,W,170);
  rr(x,W-P-96,37,96,96,22,'#fff');
  try{x.drawImage(document.querySelector('.lg img'),W-P-80,53,64,64)}catch(e){}
- x.fillStyle='#fff';x.font='800 44px '+FF;x.fillText('مستشفى العربي',W-P-120,90);x.font='500 24px '+FF;x.fillText('قسم المناظير · Endoscopy Unit',W-P-120,130);
+ x.fillStyle='#fff';x.font='800 44px '+FF;x.fillText('مستشفى العربي',W-P-120,90);x.font='500 24px '+FF;x.fillText(DN()+' · Endoscopy Unit',W-P-120,130);
  let y=196;rr(x,P,y,W-2*P,86,18,'#fff');
  x.fillStyle=MU;x.font='500 22px '+FF;x.fillText('اليوم والتاريخ',W-P-IP,y+32);
  x.fillStyle=TEAL;x.font='800 30px '+FF;x.fillText(AR(D(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}),W-P-IP,y+70);y+=86;
@@ -1796,7 +1800,7 @@ async function staffCardImg(id){
  const tx=cx-110;x.fillStyle=TX;x.font='800 44px '+FF;x.fillText(s.name,tx,cy-22);
  x.fillStyle=MU;x.font='600 28px '+FF;x.fillText(s.role||'',tx,cy+24);
  if(s.sap){x.fillStyle=TEAL;x.font='800 34px '+FF;x.fillText('SAP: '+s.sap,tx,cy+74)}
- x.fillStyle=MU;x.font='500 22px '+FF;x.fillText('قسم المناظير · '+AR(D(),{day:'numeric',month:'long',year:'numeric'}),W-P-22,455);
+ x.fillStyle=MU;x.font='500 22px '+FF;x.fillText(DN()+' · '+AR(D(),{day:'numeric',month:'long',year:'numeric'}),W-P-22,455);
  drawSign(x,W,540,FF);x.strokeStyle=TEAL;x.lineWidth=8;x.strokeRect(4,4,W-8,H-8);
  imgUrl=c.toDataURL('image/png');imgMark=[];imgSid=s.id;showPlainImg('بطاقة '+s.name)}
 async function rosterImg(){
@@ -1804,7 +1808,7 @@ async function rosterImg(){
  const W=900,P=36,FF=FFN,TEAL='#0f5a5f',MU='#5f7780',TX='#1b2a33',n=S.staff.length,rh=96,H=170+26+86+22+n*(rh+14)+30+140;
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.direction='rtl';x.textAlign='right';
  x.fillStyle='#e8f1f1';x.fillRect(0,0,W,H);drawHdr(x,W,P,FF);
- let y=196;rr(x,P,y,W-2*P,86,18,'#fff');x.fillStyle=TEAL;x.font='800 34px '+FF;x.fillText('فريق قسم المناظير',W-P-22,y+40);x.fillStyle=MU;x.font='500 22px '+FF;x.fillText(n+' زميل · '+AR(D(),{day:'numeric',month:'long',year:'numeric'}),W-P-22,y+72);y+=86+22;
+ let y=196;rr(x,P,y,W-2*P,86,18,'#fff');x.fillStyle=TEAL;x.font='800 34px '+FF;x.fillText('فريق '+DN(),W-P-22,y+40);x.fillStyle=MU;x.font='500 22px '+FF;x.fillText(n+' زميل · '+AR(D(),{day:'numeric',month:'long',year:'numeric'}),W-P-22,y+72);y+=86+22;
  S.staff.forEach(s=>{rr(x,P,y,W-2*P,rh,18,'#fff');const cx=W-P-56,cy=y+rh/2;x.beginPath();x.arc(cx,cy,34,0,Math.PI*2);x.fillStyle=PAL[(Number(s.id)||0)%6];x.fill();
   x.textAlign='center';x.font='38px '+FF;x.fillStyle='#fff';x.fillText(s.em||(s.name||'؟')[0],cx,cy+14);x.textAlign='right';
   x.fillStyle=TX;x.font='800 32px '+FF;x.fillText(s.name,W-P-110,y+44);x.fillStyle=MU;x.font='500 24px '+FF;x.fillText((s.role||'')+(s.sap?' · SAP '+s.sap:''),W-P-110,y+78);y+=rh+14});
@@ -1928,7 +1932,7 @@ function dash(){
 function repText(s,mn){
  const c=calc(s,mn),yr=mn?mn.slice(0,4):D().slice(0,4),used=usedLv(s.id,yr),bal=s.lv==null?21:s.lv;
  const dd=r=>AR(r.date,{day:'numeric',month:'short'});
- const L=['📋 تقرير '+pl(mn),'🏥 مستشفى العربي · قسم المناظير','👤 '+s.name,'',(c.ns.length?'📌 الملخص: 👍 '+c.pos+' إيجابي · ⚠️ '+c.neg+' سلبي · 📝 '+c.ns.length+' ملاحظة':'📌 الملخص: لا توجد ملاحظات في الفترة'),'','⏱️ الحضور والانصراف','• أيام الحضور: '+c.a.filter(r=>r.a=='ok'||r.a=='late').length,'• التأخير: '+c.late.length+' يوم'+(c.lm?' ('+c.lm+' دقيقة)':'')+(c.rep?' ⚠️ متكرر':'')];
+ const L=['📋 تقرير '+pl(mn),'🏥 مستشفى العربي · '+DN(),'👤 '+s.name,'',(c.ns.length?'📌 الملخص: 👍 '+c.pos+' إيجابي · ⚠️ '+c.neg+' سلبي · 📝 '+c.ns.length+' ملاحظة':'📌 الملخص: لا توجد ملاحظات في الفترة'),'','⏱️ الحضور والانصراف','• أيام الحضور: '+c.a.filter(r=>r.a=='ok'||r.a=='late').length,'• التأخير: '+c.late.length+' يوم'+(c.lm?' ('+c.lm+' دقيقة)':'')+(c.rep?' ⚠️ متكرر':'')];
  c.late.forEach(r=>L.push('   - '+dd(r)+(r.lm?': '+r.lm+' د':'')));
  L.push('• الانصراف ع إذن: '+c.perm.length);c.perm.forEach(r=>L.push('   - '+dd(r)+(r.et?': الساعة '+r.et:'')));
  L.push('• الغياب: '+c.abs.length,'• الإجازات: '+c.lv.length+(c.lv.length?' ('+Object.keys(LT).map(k=>[k,c.lv.filter(r=>r.lt==k).length]).filter(x=>x[1]).map(x=>LT[x[0]]+' '+x[1]).join('، ')+')':''),'🏖️ المتبقي من رصيد الإجازات '+yr+': '+(bal-used)+' من '+bal);
@@ -1965,7 +1969,7 @@ function log(){
 const ROLES=['تمريض','مساعد تمريض','فني','إداري'];
 const roleOpts=r=>ROLES.map(x=>`<option ${x==r?'selected':''}>${x}</option>`).join('');
 const waNum=p=>{let d=(p||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d='20'+d.slice(1);return d};
-const waLink=(s,list)=>{const t='مرحباً '+s.name+'،\nملاحظات من قسم المناظير - مستشفى العربي:\n'+list.map(n=>'• '+AR(n.date,{day:'numeric',month:'long'})+': '+n.text).join('\n');return 'https://wa.me/'+waNum(s.phone)+'?text='+encodeURIComponent(t)};
+const waLink=(s,list)=>{const t='مرحباً '+s.name+'،\nملاحظات من '+DN()+' - مستشفى العربي:\n'+list.map(n=>'• '+AR(n.date,{day:'numeric',month:'long'})+': '+n.text).join('\n');return 'https://wa.me/'+waNum(s.phone)+'?text='+encodeURIComponent(t)};
 let en=null;
 function sbar(){let b=document.getElementById('sbar');const n=mman().length,t=n?'x':'';
  const show=typeof entered!=='undefined'&&entered&&tab=='staff'&&pf&&t&&!document.getElementById('qov');
@@ -2309,7 +2313,7 @@ function QBu(x){return 'quran/'+x[2]+'.mp3'}
 
 <script>/* build 20261223a: never leave ?v= in the address bar. A cache-busted load is used once to fetch a new build, then the clean URL is restored immediately. */
 (function(){try{
-  var VER='20261223a';
+  var VER='20261228g';
   var busted=/[?&]v=/.test(location.search);
   if(busted){try{history.replaceState(null,'',location.pathname+(location.hash||''))}catch(e){}}
   if(localStorage.getItem('deptapp_ver')===VER)return;
