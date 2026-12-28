@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>أقسام المستشفى | مستشفى العربي</title>
-<link rel="manifest" href="manifest.webmanifest?v=20261228j">
+<link rel="manifest" href="manifest.webmanifest?v=20261228k">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="theme-color" content="#0f5a5f">
 <style>
@@ -247,7 +247,7 @@ nav button{font-size:12px;padding:10px 0}
 <div class="md" id="md"><div class="mb"><p id="mdt"></p><div class="row"><button class="btn" id="mdo" onclick="mdOk()">تأكيد</button><button class="btn gh" id="mdc" onclick="mdNo()">إلغاء</button></div></div></div>
 <div class="im" id="im"></div>
 <div class="ts" id="ts"></div>
-<script src="dept.js?v=20261228j"></script>
+<script src="dept.js?v=20261228k"></script>
 <script>
 let K='deptapp_boot';
 let S=null;
@@ -2050,7 +2050,7 @@ function delS(id){ask('حذف الزميل وكل بياناته (الحضور �
 })();
 if(window.__deptBoot){window.__deptBoot()}else{render()}
 </script>
-<script>window.APPVER='20261228j';if('serviceWorker' in navigator&&location.protocol=='https:'){navigator.serviceWorker.register('sw.js?v=20261228h',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){});navigator.serviceWorker.addEventListener('controllerchange',function(){if(!window.__swR){window.__swR=1;try{location.reload()}catch(e){}}});fetch('sw.js?probe='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+<script>window.APPVER='20261228k';if('serviceWorker' in navigator&&location.protocol=='https:'){navigator.serviceWorker.register('sw.js?v=20261228h',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){});navigator.serviceWorker.addEventListener('controllerchange',function(){if(!window.__swR){window.__swR=1;try{location.reload()}catch(e){}}});fetch('sw.js?probe='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
  var m=/const V='dpt-([0-9a-z]+)'/.exec(t);if(!m||m[1]===window.APPVER)return;
  var k='swu_'+m[1],once=false;try{once=!sessionStorage.getItem(k);if(once)sessionStorage.setItem(k,'1')}catch(e){once=true}
  var go=function(){try{location.replace(location.pathname+'?v='+Date.now()+(location.hash||''))}catch(e){location.reload()}};
@@ -2321,7 +2321,7 @@ function QBu(x){return 'quran/'+x[2]+'.mp3'}
 
 <script>/* build 20261223a: never leave ?v= in the address bar. A cache-busted load is used once to fetch a new build, then the clean URL is restored immediately. */
 (function(){try{
-  var VER='20261228j';
+  var VER='20261228k';
   var busted=/[?&]v=/.test(location.search);
   if(busted){try{history.replaceState(null,'',location.pathname+(location.hash||''))}catch(e){}}
   if(localStorage.getItem('deptapp_ver')===VER)return;
