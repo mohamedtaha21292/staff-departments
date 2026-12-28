@@ -263,6 +263,8 @@
       + '<div id="aderr" class="err"></div>'
       + '<button class="btn" style="margin-top:10px" onclick="__dAdd()">إضافة القسم</button></div>'
 
+      + '<div class="sub" style="text-align:center;margin:10px 0 4px;opacity:.75">إصدار التطبيق: ' + (window.APPVER || '—') + '</div>'
+
       + '<div class="card"><div class="q" style="margin-top:0">📥 استيراد من ملف الزملاء الحالي</div>'
       + '<div class="hint">بينسخ الزملاء والحضور والتقييمات والملاحظات من تطبيق Staff Profile اللي على الجهاز ده، جوه القسم اللي تختاره. الأصل مش بيتغيّر.</div>'
       + '<select id="imd" style="margin-top:8px"><option value="">اختار القسم</option>' + opts + '</select>'
@@ -428,6 +430,9 @@
       try { localStorage.removeItem(dk(id)); } catch (e) { }
       delete SESS[id];
       if (CUR && CUR.id === id) CUR = null;
+      addRm(id);
+      try { if (CLOUD_CFG && cloud.db) { deptRef(id).delete().catch(function () { }); } } catch (e) { }
+      try { cloudPushRegistry(); } catch (e) { }
       toast('✓ اتحذف ' + d.name);
       admPanel();
     });
@@ -529,6 +534,26 @@
     return JSON.parse(new TextDecoder().decode(pt));
   }
 
+  /* الأقسام الممسوحة: تُسجَّل عشان متترجعش من جهاز تاني */
+  function rmList() { try { var a = JSON.parse(localStorage.getItem('deptapp_removed_v1') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function setRm(a) { try { localStorage.setItem('deptapp_removed_v1', JSON.stringify(a)); } catch (e) { } }
+  function addRm(id) { var a = rmList(); if (a.indexOf(String(id)) < 0) { a.push(String(id)); setRm(a); } }
+  function purgeRm(list) {
+    var rm = rmList(); var hit = [];
+    (list || []).forEach(function (x) { if (rm.indexOf(String(x)) < 0) rm.push(String(x)); });
+    setRm(rm);
+    DEPS.list = DEPS.list.filter(function (d) {
+      if (rm.indexOf(String(d.id)) < 0) return true;
+      hit.push(d.id);
+      try { localStorage.removeItem(dk(d.id)); } catch (e) { }
+      try { delete SESS[d.id]; } catch (e) { }
+      return false;
+    });
+    if (hit.length) { saveD(); }
+    try { if (CUR && rm.indexOf(String(CUR.id)) >= 0) { lockNow(); if (window.home) window.home(true); } } catch (e) { }
+    return hit;
+  }
+
   function regRef() { return cloud.db.collection('deptapp').doc('registry'); }
   function deptRef(id) { return cloud.db.collection('deptapp').doc('d-' + id); }
 
@@ -539,13 +564,19 @@
         return { id: d.id, name: d.name, icon: d.icon || '', img: d.img || '', salt: d.salt || '', hash: d.hash || '' };
       });
       return regRef().get().then(function (doc) {
-        if (doc.exists && doc.data() && Array.isArray(doc.data().depts)) {
+        var data = (doc.exists && doc.data()) ? doc.data() : {};
+        var rm = rmList();
+        (Array.isArray(data.removed) ? data.removed : []).forEach(function (x) { if (rm.indexOf(String(x)) < 0) rm.push(String(x)); });
+        setRm(rm);
+        purgeRm(rm);
+        mine = mine.filter(function (c) { return rm.indexOf(String(c.id)) < 0; });
+        if (Array.isArray(data.depts)) {
           var byId = {};
-          doc.data().depts.forEach(function (c) { if (c && c.id) byId[c.id] = c; });
+          data.depts.forEach(function (c) { if (c && c.id && rm.indexOf(String(c.id)) < 0) byId[c.id] = c; });
           mine.forEach(function (c) { byId[c.id] = c; });
           mine = Object.keys(byId).map(function (k) { return byId[k]; });
         }
-        return regRef().set({ depts: mine, updated: Date.now() });
+        return regRef().set({ depts: mine, removed: rm, updated: Date.now() });
       });
     }).catch(function () { });
   }
@@ -589,6 +620,7 @@
     try {
       await cloudInit();
       var reg = await regRef().get();
+      if (reg.exists && reg.data() && Array.isArray(reg.data().removed)) { purgeRm(reg.data().removed); }
       if (reg.exists && reg.data() && Array.isArray(reg.data().depts)) {
         reg.data().depts.forEach(function (c) {
           var local = find(c.id);
