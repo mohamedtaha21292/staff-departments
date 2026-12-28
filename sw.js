@@ -1,5 +1,5 @@
 /* Staff Profile service worker: app shell + Quran audio cached on the device so everything works offline. */
-const V='dpt-20261228h';
+const V='dpt-20261228i';
 const SHELL=['./','./index.html','./dept.js','./manifest.webmanifest'];
 
 self.addEventListener('install',()=>{
@@ -11,8 +11,16 @@ self.addEventListener('install',()=>{
 });
 self.addEventListener('activate',e=>{
   e.waitUntil((async()=>{
-    for(const k of await caches.keys())if(k!==V&&/^dpt-/.test(k))await caches.delete(k);
+    /* an update (not a first install) must land on the FIRST open: purge old caches, take over, and reload open windows through this worker */
+    let hadOld=false;
+    for(const k of await caches.keys())if(/^dpt-/.test(k)&&k!==V){hadOld=true;await caches.delete(k)}
     await self.clients.claim();
+    if(hadOld){
+      try{
+        const cs=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+        for(const c of cs){try{ if(c.url.indexOf(self.location.origin)===0) c.navigate(c.url); }catch(err){}}
+      }catch(err){}
+    }
   })());
 });
 
