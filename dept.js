@@ -107,12 +107,13 @@
     if (!S.pts && BASE && BASE.pts) S.pts = BASE.pts.slice();
     if (!S.enc && BASE && BASE.enc) S.enc = BASE.enc.slice();
     try { lastJ = localStorage.getItem(K); } catch (e) { lastJ = null; }
-    CUR = d; SESS[d.id] = true;
+    SESS = {}; CUR = d; SESS[d.id] = true;
     entered = false; cur = null; pf = null; rp = null; tab = 'day';
     setHead(d);
     try { sessionStorage.setItem(SK, d.id); } catch (e) { }
     closeAdm();
     enter();
+    try { cloudOpen(d, cloud.lastPw); } catch (e) { }
   }
 
   /* ---------- شاشة الدخول ---------- */
@@ -143,7 +144,7 @@
 
   window.__dPick = function (id) {
     var d = find(id); if (!d) return;
-    if (SESS[id]) { openDept(d); return; }
+    lockNow(); /* القسم يقفل أول ما تسيبه — الباسورد كل مرة */
     var box = byId('dpp'); if (!box) return;
     box.innerHTML = '<div class="card" style="margin-top:12px">'
       + '<div class="q" style="margin-top:0">' + E(d.icon || '🏥') + ' ' + E(d.name) + '</div>'
@@ -164,6 +165,7 @@
     if (!d.hash) { if (er) er.textContent = 'القسم ده لسه ملهوش باسورد — حدده من ⚙️ الإدارة'; return; }
     var h = await hsh(v);
     if (h !== d.hash) { if (er) er.textContent = 'الباسورد غلط'; if (el) { el.value = ''; el.focus(); } return; }
+    cloud.lastPw = v;
     openDept(d);
   };
 
@@ -473,19 +475,198 @@
     } catch (e) { }
   }
 
+
+  /* ================= مزامنة سحابية مشفّرة (مشروع Firebase منفصل) ================= */
+  var CLOUD_CFG = {
+    apiKey: 'AIzaSyC8rCt8rxbhpb6Jm_0LdgSaFRechTsiHGs',
+    authDomain: 'departments-app-474ba.firebaseapp.com',
+    projectId: 'departments-app-474ba',
+    storageBucket: 'departments-app-474ba.firebasestorage.app',
+    messagingSenderId: '524775111354',
+    appId: '1:524775111354:web:e5a37f22747d01ee366083'
+  };
+  var cloud = { db: null, key: null, id: null, ready: null, timer: null, lastPw: '' };
+
+  function loadScript(src) {
+    return new Promise(function (res, rej) {
+      var sc = document.createElement('script');
+      sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc);
+    });
+  }
+
+  function cloudInit() {
+    if (!CLOUD_CFG) return Promise.reject(new Error('no-cloud'));
+    if (cloud.ready) return cloud.ready;
+    var base = 'https://www.gstatic.com/firebasejs/10.12.0/';
+    cloud.ready = loadScript(base + 'firebase-app-compat.js')
+      .then(function () { return loadScript(base + 'firebase-auth-compat.js'); })
+      .then(function () { return loadScript(base + 'firebase-firestore-compat.js'); })
+      .then(function () {
+        if (!firebase.apps.length) firebase.initializeApp(CLOUD_CFG);
+        cloud.db = firebase.firestore();
+        return firebase.auth().signInAnonymously();
+      })
+      .then(function () { return cloud.db; });
+    return cloud.ready;
+  }
+
+  function b64(buf) { var a = new Uint8Array(buf), out = ''; for (var i = 0; i < a.length; i++) out += String.fromCharCode(a[i]); return btoa(out); }
+  function ub64(str) { var b = atob(str), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function newSalt() { return b64(crypto.getRandomValues(new Uint8Array(16))); }
+
+  async function deriveKey(pw, salt) {
+    var base = await crypto.subtle.importKey('raw', new TextEncoder().encode('dpt|' + pw), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: ub64(salt), iterations: 150000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+
+  async function seal(key, obj) {
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+    return { iv: b64(iv), ct: b64(ct) };
+  }
+
+  async function unseal(key, box) {
+    var pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64(box.iv) }, key, ub64(box.ct));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+
+  function regRef() { return cloud.db.collection('deptapp').doc('registry'); }
+  function deptRef(id) { return cloud.db.collection('deptapp').doc('d-' + id); }
+
+  function cloudPushRegistry() {
+    if (!CLOUD_CFG) return Promise.resolve();
+    return cloudInit().then(function () {
+      var mine = DEPS.list.map(function (d) {
+        return { id: d.id, name: d.name, icon: d.icon || '', img: d.img || '', salt: d.salt || '', hash: d.hash || '' };
+      });
+      return regRef().get().then(function (doc) {
+        if (doc.exists && doc.data() && Array.isArray(doc.data().depts)) {
+          var byId = {};
+          doc.data().depts.forEach(function (c) { if (c && c.id) byId[c.id] = c; });
+          mine.forEach(function (c) { byId[c.id] = c; });
+          mine = Object.keys(byId).map(function (k) { return byId[k]; });
+        }
+        return regRef().set({ depts: mine, updated: Date.now() });
+      });
+    }).catch(function () { });
+  }
+
+  function cloudPushDept() {
+    if (!CLOUD_CFG || !cloud.key || !cloud.id) return;
+    clearTimeout(cloud.timer);
+    cloud.timer = setTimeout(function () {
+      seal(cloud.key, S).then(function (box) {
+        return deptRef(cloud.id).set({ iv: box.iv, ct: box.ct, updated: Date.now() });
+      }).catch(function () { });
+    }, 1200);
+  }
+
+  function cloudOpen(d, pw) {
+    if (!CLOUD_CFG || !pw) return;
+    cloud.id = d.id;
+    if (!d.salt) { d.salt = newSalt(); saveD(); cloudPushRegistry(); }
+    deriveKey(pw, d.salt).then(function (key) {
+      cloud.key = key;
+      return cloudInit().then(function () { return deptRef(d.id).get(); });
+    }).then(function (doc) {
+      if (!doc.exists) { cloudPushDept(); return null; }
+      return unseal(cloud.key, doc.data() || {}).then(function (data) {
+        if (!data || !Array.isArray(data.staff)) return null;
+        if (!data.notes) data.notes = [];
+        S = data;
+        try { localStorage.setItem(K, JSON.stringify(S)); lastJ = localStorage.getItem(K); } catch (e) { }
+        render();
+        toast('✓ اتحدّث من السحابة');
+        return true;
+      });
+    }).catch(function () { toast('⚠️ مش قادر أزامن القسم ده دلوقتي'); });
+  }
+
+  window.__cloudRefresh = async function () {
+    if (!CLOUD_CFG) { toast('المزامنة لسه مش متظبطة'); return; }
+    try {
+      await cloudInit();
+      var reg = await regRef().get();
+      if (reg.exists && reg.data() && Array.isArray(reg.data().depts)) {
+        reg.data().depts.forEach(function (c) {
+          var local = find(c.id);
+          if (!local) { DEPS.list.push({ id: c.id, name: c.name, icon: c.icon, img: c.img, salt: c.salt, hash: c.hash }); }
+          else {
+            local.name = c.name || local.name;
+            local.icon = c.icon || local.icon;
+            if (c.img) local.img = c.img;
+            local.salt = c.salt || local.salt;
+            local.hash = c.hash || local.hash;
+          }
+        });
+        saveD();
+      }
+      if (cloud.id && cloud.key) {
+        var doc = await deptRef(cloud.id).get();
+        if (doc.exists) {
+          var data = await unseal(cloud.key, doc.data() || {});
+          if (data && Array.isArray(data.staff)) {
+            if (!data.notes) data.notes = [];
+            S = data;
+            try { localStorage.setItem(K, JSON.stringify(S)); lastJ = localStorage.getItem(K); } catch (e) { }
+          }
+        }
+      }
+      render();
+      toast('✓ تم التحديث');
+    } catch (e) { toast('⚠️ التحديث مش ناجح دلوقتي'); }
+  };
+
+  function patchRefresh() {
+    try {
+      if (!CLOUD_CFG) return;
+      if (typeof entered === 'undefined' || !entered) return;
+      if (byId('clr')) return;
+      var b = document.createElement('button');
+      b.id = 'clr'; b.type = 'button'; b.textContent = '🔄 تحديث';
+      b.style.cssText = 'position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));inset-inline-start:12px;z-index:60;'
+        + 'border:0;border-radius:22px;padding:10px 14px;font:inherit;font-size:13px;font-weight:700;'
+        + 'background:var(--pri);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.22)';
+      b.onclick = function () { window.__cloudRefresh(); };
+      document.body.appendChild(b);
+    } catch (e) { }
+  }
+
+  /* قفل القسم: أول ما يخرج منه يتقفل ويرجع يطلب الباسورد — مفيش جلسة محفوظة */
+  function lockNow() {
+    try { SESS = {}; } catch (e) { }
+    try { cloud.key = null; cloud.id = null; cloud.lastPw = ''; } catch (e) { }
+    try { sessionStorage.removeItem(SK); } catch (e) { }
+  }
+  window.__deptLock = lockNow;
+
   window.__deptBoot = function () {
     try { css(); } catch (e) { }
+    try {
+      var _home = window.home;
+      if (typeof _home === 'function' && !_home.__deptLocked) {
+        var wh = function () { lockNow(); return _home.apply(null, arguments); };
+        wh.__deptLocked = true; window.home = wh;
+      }
+    } catch (e) { }
     try { document.title = 'أقسام المستشفى | مستشفى العربي'; } catch (e) { }
     try { patchTabs(); } catch (e) { }
     try {
       var _r = window.render;
       if (_r && !_r.__deptWrapped) {
-        var w = function () { var out = _r.apply(null, arguments); try { patchHome(); } catch (e) { } return out; };
+        var w = function () {
+          var out = _r.apply(null, arguments);
+          try { patchHome(); } catch (e) { }
+          try { patchRefresh(); } catch (e) { }
+          try { if (entered) cloudPushDept(); } catch (e) { }
+          return out;
+        };
         w.__deptWrapped = true; window.render = w;
       }
     } catch (e) { }
     try { BASE = JSON.parse(JSON.stringify(S)); } catch (e) { BASE = null; }
     loadD();
+    try { if (CLOUD_CFG) cloudPushRegistry(); } catch (e) { }
     setCoverHead();
     window.cover = dCover;
     render();
