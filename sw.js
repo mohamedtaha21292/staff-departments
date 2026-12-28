@@ -1,5 +1,5 @@
 /* Staff Profile service worker: app shell + Quran audio cached on the device so everything works offline. */
-const V='dpt-20261228a';
+const V='dpt-20261228h';
 const SHELL=['./','./index.html','./dept.js','./manifest.webmanifest'];
 
 self.addEventListener('install',()=>{
@@ -30,9 +30,11 @@ self.addEventListener('fetch',e=>{
     })());
     return;
   }
-  e.respondWith((async()=>{                                /* page + scripts: network first, cache when offline */
+  e.respondWith((async()=>{                                /* page + scripts: network first (bypassing the browser HTTP cache), cache when offline */
     try{
-      const r=await fetch(req);
+      let r;
+      try{ r=await fetch(new Request(req,{cache:'no-store'})); }
+      catch(e1){ r=await fetch(req); }
       if(r&&r.ok&&r.type==='basic'){const c=await caches.open(V);c.put(req,r.clone())}
       return r;
     }catch(err){
