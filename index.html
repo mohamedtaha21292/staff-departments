@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>أقسام المستشفى | مستشفى العربي</title>
-<link rel="manifest" href="manifest.webmanifest?v=20261228a">
+<link rel="manifest" href="manifest.webmanifest?v=20261228i">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="theme-color" content="#0f5a5f">
 <style>
@@ -247,7 +247,7 @@ nav button{font-size:12px;padding:10px 0}
 <div class="md" id="md"><div class="mb"><p id="mdt"></p><div class="row"><button class="btn" id="mdo" onclick="mdOk()">تأكيد</button><button class="btn gh" id="mdc" onclick="mdNo()">إلغاء</button></div></div></div>
 <div class="im" id="im"></div>
 <div class="ts" id="ts"></div>
-<script src="dept.js?v=20261228h"></script>
+<script src="dept.js?v=20261228i"></script>
 <script>
 let K='deptapp_boot';
 let S=null;
@@ -2050,7 +2050,15 @@ function delS(id){ask('حذف الزميل وكل بياناته (الحضور �
 })();
 if(window.__deptBoot){window.__deptBoot()}else{render()}
 </script>
-<script>window.APPVER='20261228h';if('serviceWorker' in navigator&&location.protocol=='https:'){navigator.serviceWorker.register('sw.js?v=20261228h',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){});navigator.serviceWorker.addEventListener('controllerchange',function(){if(!window.__swR){window.__swR=1;try{location.reload()}catch(e){}}});fetch('sw.js?probe='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/const V='dpt-([0-9a-z]+)'/.exec(t);if(!m||m[1]===window.APPVER)return;var k='swu_'+m[1];try{if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');location.reload();return}}catch(e){}if(!window.__swR){window.__swR=1;location.reload()}}).catch(function(){})}</script><script>
+<script>window.APPVER='20261228i';if('serviceWorker' in navigator&&location.protocol=='https:'){navigator.serviceWorker.register('sw.js?v=20261228h',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){});navigator.serviceWorker.addEventListener('controllerchange',function(){if(!window.__swR){window.__swR=1;try{location.reload()}catch(e){}}});fetch('sw.js?probe='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+ var m=/const V='dpt-([0-9a-z]+)'/.exec(t);if(!m||m[1]===window.APPVER)return;
+ var k='swu_'+m[1],once=false;try{once=!sessionStorage.getItem(k);if(once)sessionStorage.setItem(k,'1')}catch(e){once=true}
+ var go=function(){try{location.replace(location.pathname+'?v='+Date.now()+(location.hash||''))}catch(e){location.reload()}};
+ if(!once){if(!window.__swR){window.__swR=1;go()}return}
+ try{
+  if(navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}).then(function(){return (window.caches?caches.keys():Promise.resolve([]))}).then(function(ks){return Promise.all((ks||[]).filter(function(x){return /^dpt-/.test(x)}).map(function(x){return caches.delete(x)}))}).then(go).catch(go)}else{go()}
+ }catch(e){go()}
+}).catch(function(){})}</script><script>
 /* Quran section: audio files hosted in this repo under quran/ (same origin, works offline), ayah text from api.alquran.cloud */
 const QB='https://media.way2quran.com/muhammad-ahmed-hassan/hafs-an-asim/';
 const QS=[[1,'الفاتحة','001',7,'al-fatihah'],[9,'التوبة (ما تيسر)','009-001',129,'at-tawbah'],[17,'الإسراء (ما تيسر)','017-001',111,'al-isra'],[19,'مريم (ما تيسر)','019-001',98,'maryam'],[20,'طه (ما تيسر)','020-001',135,'taha'],[34,'سبأ (ما تيسر)','034-001',54,'saba'],[35,'فاطر (ما تيسر)','035-001',45,'fatir'],[36,'يس','036',83,'ya-sin'],[47,'محمد','047',38,'muhammad'],[48,'الفتح','048',29,'al-fath'],[55,'الرحمن','055',78,'ar-rahman'],[56,'الواقعة','056',96,'al-waqi\'ah'],[67,'الملك','067',30,'al-mulk'],[87,'الأعلى','087',19,'al-a\'la'],[89,'الفجر','089',30,'al-fajr'],[92,'الليل','092',21,'al-layl']];
@@ -2313,7 +2321,7 @@ function QBu(x){return 'quran/'+x[2]+'.mp3'}
 
 <script>/* build 20261223a: never leave ?v= in the address bar. A cache-busted load is used once to fetch a new build, then the clean URL is restored immediately. */
 (function(){try{
-  var VER='20261228h';
+  var VER='20261228i';
   var busted=/[?&]v=/.test(location.search);
   if(busted){try{history.replaceState(null,'',location.pathname+(location.hash||''))}catch(e){}}
   if(localStorage.getItem('deptapp_ver')===VER)return;
