@@ -1,5 +1,5 @@
 /* Staff Profile service worker: app shell + Quran audio cached on the device so everything works offline. */
-const V='dpt-20261228j';
+const V='dpt-20261228k';
 const SHELL=['./','./index.html','./dept.js','./manifest.webmanifest'];
 
 self.addEventListener('install',()=>{
