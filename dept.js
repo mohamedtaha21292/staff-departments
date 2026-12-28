@@ -107,6 +107,7 @@
     if (!S.enc && BASE && BASE.enc) S.enc = BASE.enc.slice();
     try { lastJ = localStorage.getItem(K); } catch (e) { lastJ = null; }
     SESS = {}; CUR = d; SESS[d.id] = true;
+    try { window.__deptName = d.name || ''; } catch (e) { }
     entered = false; cur = null; pf = null; rp = null; tab = 'day';
     setHead(d);
     try { sessionStorage.setItem(SK, d.id); } catch (e) { }
@@ -633,6 +634,8 @@
   /* قفل القسم: أول ما يخرج منه يتقفل ويرجع يطلب الباسورد — مفيش جلسة محفوظة */
   function lockNow() {
     try { SESS = {}; } catch (e) { }
+    try { if (window.vioPickNone) window.vioPickNone(); } catch (e) { }
+    try { window.__deptName = ''; } catch (e) { }
     try { cloud.key = null; cloud.id = null; cloud.lastPw = ''; } catch (e) { }
     try { sessionStorage.removeItem(SK); } catch (e) { }
   }
