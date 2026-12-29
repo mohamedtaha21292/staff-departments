@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>أقسام المستشفى | مستشفى العربي</title>
-<link rel="manifest" href="manifest.webmanifest?v=20261228l">
+<link rel="manifest" href="manifest.webmanifest?v=20261228m">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="theme-color" content="#0f5a5f">
 <style>
@@ -247,7 +247,7 @@ nav button{font-size:12px;padding:10px 0}
 <div class="md" id="md"><div class="mb"><p id="mdt"></p><div class="row"><button class="btn" id="mdo" onclick="mdOk()">تأكيد</button><button class="btn gh" id="mdc" onclick="mdNo()">إلغاء</button></div></div></div>
 <div class="im" id="im"></div>
 <div class="ts" id="ts"></div>
-<script src="dept.js?v=20261228l"></script>
+<script src="dept.js?v=20261228m"></script>
 <script>
 let K='deptapp_boot';
 let S=null;
@@ -1678,7 +1678,7 @@ function grpBoxes(cur,kind,cnt,only,omit){
  const bx=(g,t)=>`<div class="gx ${g}"><div class="gh">${t}</div><div class="gp">${TMC.filter(z=>z.g==g&&!om.includes(z.k)).map(z=>{const p=sp(z.t);return`<button class="gc ${cur==z.k?'on':''}" onclick="${kind=='t'?`tmc='${z.k}';tmsub=''`:`gcat='${z.k}';gsub=''`};render()"><span class="gi">${p[0]}</span><span>${p[1]}${cnt&&cnt(z.k)?' ('+cnt(z.k)+')':''}</span></button>`}).join('')}</div></div>`;
  return`<div class="gxs">${(only||['r','w']).map(g=>bx(g,g=='r'?'🤲 الأدعية والأذكار':'💼 العمل (Work)')).join('')}</div>`}
 function greetBox(){
- const m=TMC.find(z=>z.k==gcat)||TMC[0],c=CT[m.k],subs=c.s.length>1?`<div class="pl2"><button class="chip ${!gsub?'on':''}" onclick="gsub='';render()">الكل</button>${c.s.map(s=>`<button class="chip ${gsub==s.k?'on':''}" onclick="gsub='${s.k}';render()">${esc(s.t)}</button>`).join('')}</div>`:'';
+ const ok=TMC.filter(z=>z.g=='w'&&z.k!='fun'&&z.k!='dua'),m=ok.find(z=>z.k==gcat)||ok[0],c=CT[m.k],subs=c.s.length>1?`<div class="pl2"><button class="chip ${!gsub?'on':''}" onclick="gsub='';render()">الكل</button>${c.s.map(s=>`<button class="chip ${gsub==s.k?'on':''}" onclick="gsub='${s.k}';render()">${esc(s.t)}</button>`).join('')}</div>`:'';
  let it='';c.s.forEach(s=>{if(!gsub||gsub==s.k)s.i.forEach((x,n)=>{it+=itemBtn(m.k+'.'+s.k+'.'+n,x,false,'insC')})});
  const itBox=c.c?'<div class="g2c">'+it+'</div>':it;
  return`<div class="gbox"><div class="bh" style="color:#6d5bd0">🎁 كارت المعايدة والرسائل الجاهزة</div>${grpBoxes(gcat,'p',null,['w'],['fun','dua'])}<div class="pnl ${m.g}"><div class="bh">${esc(m.t)}</div>${subs}${itBox}</div></div>`}
@@ -1689,7 +1689,7 @@ function tmSuggest(){const d=tmD();d.seed=(d.seed||0)+1;const base=Math.floor(Da
 function itemById(id){const p=id.split('.'),cat=CT[p[0]];if(!cat)return null;const s=cat.s.find(z=>z.k==p[1]);return s&&s.i[+p[2]]?{c:p[0],s,x:s.i[+p[2]]}:null}
 function itemText(x){return x[0]+(x[1]?'\n📚 '+x[1]+(x[2]?' ('+x[2]+')':''):'')}
 function itemBtn(id,x,on,fn,cmp){const t=x[0]||'';const mm=cmp?t.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*([\s\S]*)$/u):null;const head=mm?`<span style="flex:none">${mm[1]}</span><span style="flex:1">${esc(mm[2])}</span>`:`<div>${on?'✅ ':''}${esc(t)}</div>`;return`<button class="chip gch ${on?'on':''}" ${mm?'style="display:flex;gap:6px;align-items:flex-start;text-align:right"':''} onclick="${fn}('${id}')">${head}${x[1]?`<div class="gs">📚 ${esc(x[1])}${x[2]?' · '+esc(x[2]):''}</div>`:''}${x[3]?`<div class="gs">💡 ${esc(x[3])}</div>`:''}</button>`}
-let gcat='fun',gsub='',tmc='dua',tmsub='';
+let gcat='team',gsub='',tmc='dua',tmsub='';
 const GC=['eid','dua','sm','adk'];
 function insC(id){const o=itemById(id);if(!o)return;const v=mfree;const tt=itemText(o.x);mln(tt).forEach(l=>mskip.push(l));mfree=(v&&!v.endsWith('\n')?v+'\n':v)+tt+'\n';render();const a=$('mf');if(a){try{a.scrollIntoView({block:'center'})}catch(e){}}}
 function tmD(){if(!S.tmd)S.tmd={ids:[],free:'',wx:false,seed:0};return S.tmd}
@@ -2050,7 +2050,7 @@ function delS(id){ask('حذف الزميل وكل بياناته (الحضور �
 })();
 if(window.__deptBoot){window.__deptBoot()}else{render()}
 </script>
-<script>window.APPVER='20261228l';if('serviceWorker' in navigator&&location.protocol=='https:'){navigator.serviceWorker.register('sw.js?v=20261228l',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){});navigator.serviceWorker.addEventListener('controllerchange',function(){if(!window.__swR){window.__swR=1;try{location.reload()}catch(e){}}});fetch('sw.js?probe='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+<script>window.APPVER='20261228m';if('serviceWorker' in navigator&&location.protocol=='https:'){navigator.serviceWorker.register('sw.js?v=20261228m',{updateViaCache:'none'}).then(function(r){try{r.update()}catch(e){}}).catch(function(){});navigator.serviceWorker.addEventListener('controllerchange',function(){if(!window.__swR){window.__swR=1;try{location.reload()}catch(e){}}});fetch('sw.js?probe='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
  var m=/const V='dpt-([0-9a-z]+)'/.exec(t);if(!m||m[1]===window.APPVER)return;
  var k='swu_'+m[1],once=false;try{once=!sessionStorage.getItem(k);if(once)sessionStorage.setItem(k,'1')}catch(e){once=true}
  var go=function(){try{location.replace(location.pathname+'?v='+Date.now()+(location.hash||''))}catch(e){location.reload()}};
@@ -2321,7 +2321,7 @@ function QBu(x){return 'quran/'+x[2]+'.mp3'}
 
 <script>/* build 20261223a: never leave ?v= in the address bar. A cache-busted load is used once to fetch a new build, then the clean URL is restored immediately. */
 (function(){try{
-  var VER='20261228l';
+  var VER='20261228m';
   var busted=/[?&]v=/.test(location.search);
   if(busted){try{history.replaceState(null,'',location.pathname+(location.hash||''))}catch(e){}}
   if(localStorage.getItem('deptapp_ver')===VER)return;
